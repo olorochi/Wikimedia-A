@@ -1,0 +1,91 @@
+﻿@using Wikimedia.Controllers
+@{
+    string controller = HttpContext.Current.Request.RequestContext.RouteData.Values["controller"].ToString().ToLower();
+    string action = HttpContext.Current.Request.RequestContext.RouteData.Values["action"].ToString().ToLower();
+    string indexAction = "index"; // todo : Set the index action name in App_Start/RouteConfig.cs
+    int currentId = 0; // todo : Get current Id from Session
+    bool search = Session["Search"] != null ? (bool)Session["Search"] : false;
+    string searchString = Session["SearchString"] != null ? (string)Session["SearchString"] : "";
+    MediasController.SortMode sortMode = Session["SortMode"] != null ? (MediasController.SortMode)Session["SortMode"] : MediasController.SortMode.Title;
+}
+
+<div class="section roundedBorder">
+    <div class="headerMenu">
+        <a class="siteIcon" href="/Medias/Index"></a>
+        <!-- Direct action context command icons -->
+        @switch (action)
+        {
+            case "index": // todo : Set the home action name
+                <div class="pageTitle">Wikimedia</div>
+                <div id="mainMenuPanel" class="menu">
+                    <a href="/@controller/Create" class="cmdIcon fa fa-circle-plus" title="Ajouter..."></a>
+                    <a href="/@controller/ToggleSearch" id="cmdToggleSearch" class="cmdIcon fa fa-search" title="Recherche..."></a>
+                    <!-- Dropdown menu -->
+                    <div id="menu" class="dropdown ms-auto">
+                        <!-- Menu acces icon -->
+                        <div data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="cmdIcon fa fa-bars" title="Menu"></i>
+                        </div>
+                        <!-- Menu items -->
+                        <div class="dropdown-menu noselect" id="DDMenu">
+                            <a href="/@controller/SetSortMode?mode=@((int)MediasController.SortMode.Title)" class="dropdown-item item-layout">
+                                <i class="menuIcon fa @(sortMode == MediasController.SortMode.Title ? "fa-check" : "")"></i> Trier par titre
+                            </a>
+                            <a href="/@controller/SetSortMode?mode=@((int)MediasController.SortMode.Date)" class="dropdown-item item-layout">
+                                <i class="menuIcon fa @(sortMode == MediasController.SortMode.Date ? "fa-check" : "")"></i> Trier par date
+                            </a>
+
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-item item-layout">
+                                <i class="menuIcon fa fa-info-circle"></i>
+                                <a href="/@controller/About">À propos...</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                break;
+            case "details":
+                <div class="pageTitle">Détails</div>
+                <div id="mainMenuPanel" class="menu">
+                    <a href="/@controller/Edit" class="cmdIcon fa fa-pen-to-square" title="Modifier..."></a>
+                    <i class="cmdIcon fa fa-trash-can"
+                       title="Effacer"
+                       onclick="bootbox.confirm('<b style=color:red>Effacer le Media : </b><h3>@(ViewBag.MediaTitle)</h3>', function(result){ if (result) window.location = '/@controller/Delete'; })">                    </i>
+                    <a href="/@controller/@indexAction" class="cmdIcon fa fa-square-xmark" title="retour"></a>
+                </div>
+                break;
+            case "create":
+                <div class="pageTitle">Ajout</div>
+                <div id="mainMenuPanel" class="menu">
+                    <i class="cmdIcon submitCmd fa fa-circle-check" title="Soumettre" onclick="document.getElementById('submit').click()"></i>
+                    <a href="/@controller/@indexAction" class="cmdIcon fa fa-square-xmark" title="Annuler"></a>
+                </div>
+                break;
+            case "edit":
+                <div class="pageTitle">Modification</div>
+                <div id="mainMenuPanel" class="menu">
+                    <i class="cmdIcon submitCmd fa fa-circle-check" title="Soumettre" onclick="document.getElementById('submit').click()"></i>
+                    <a href="/@controller/Details/@currentId" class="cmdIcon fa fa-square-xmark" title="Annuler"></a>
+                </div>
+                break;
+            case "about":
+                <div class="pageTitle">À propos</div>
+                <div id="mainMenuPanel" class="menu">
+                    <a href="/@controller/@indexAction" class="cmdIcon fa fa-square-xmark" title="Retour"></a>
+                </div>
+                break;
+        }
+
+    </div>
+</div>
+@if (action == indexAction && search)
+{
+    <div class="flex">
+        <input type="search" id="searchInput" class="section roundedBorder flexItem" value="@searchString" placeholder="Recherche...">
+        <div id="categorySelectPanel" class="flexItem">
+            <select id="categorySelect" class="form-control">
+                <option value="" selected="">Toutes les catégories</option>
+            </select>
+        </div>
+    </div>
+}

@@ -1,0 +1,37 @@
+@{
+    ViewBag.Title = "Wikimedia";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@Html.Partial("MediaList")
+
+@section Scripts {
+    <script>
+        $(() => {
+            let mediasListAutoRefreshPanel =
+                new AutoRefreshedPanel("MediaListPanel", "/Medias/GetMedias", 5, mediasListPostRefresh);
+
+            let categoriesSelectAutoRefreshPanel =
+                new AutoRefreshedPanel("categorySelectPanel", "/Medias/GetMediasCategoriesList", -1, categoriesSelectPostRefresh);
+
+            let keywordsOnchangeTimer = null;
+
+            $("#searchInput").on("keyup", function () {
+                clearTimeout(keywordsOnchangeTimer);
+                keywordsOnchangeTimer = setTimeout(() => {
+                    window.location = "/Medias/SetSearchString?value=" + $("#searchInput").val();
+                }, 500);
+            });
+
+            function mediasListPostRefresh() {
+                categoriesSelectAutoRefreshPanel.refresh(true);
+            }
+
+            function categoriesSelectPostRefresh() {
+                $("#categorySelect").off().on("change", function () {
+                    window.location = "/Medias/SetSearchCategory?value=" + $(this).val();
+                });
+            }
+        });
+    </script>
+}
